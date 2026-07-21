@@ -1,0 +1,30 @@
+# Controlled Debian environment for ft_traceroute.
+#
+# The image ships the system `traceroute` for easy side-by-side comparison.
+# NET_RAW is granted so the raw ICMP receive socket works.
+#
+#   docker compose up -d                        # start the container (stays up)
+#   docker compose exec fttraceroute bash       # get a shell inside it
+#   docker compose exec fttraceroute make re    # build ft_traceroute
+#   docker compose exec fttraceroute ./ft_traceroute 8.8.8.8
+#   docker compose exec fttraceroute traceroute 8.8.8.8   # system reference
+#   docker compose down                         # stop / remove it
+#
+# One-off shell without keeping a container around:
+#   docker compose run --rm fttraceroute bash
+
+services:
+  fttraceroute:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: ft_traceroute_debian
+    container_name: ft_traceroute
+    cap_add:
+      - NET_RAW            # required for SOCK_RAW / IPPROTO_ICMP
+    volumes:
+      - .:/ft_traceroute   # live-mount the source; edits on the host are seen
+    working_dir: /ft_traceroute
+    tty: true
+    stdin_open: true
+    command: sleep infinity   # keep the container alive for `exec`
